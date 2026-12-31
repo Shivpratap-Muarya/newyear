@@ -686,9 +686,9 @@
         ></textarea>
 
         <div class="composer-meta">
-          <span class="sky-status">
-            <span class="sky-dot" aria-hidden="true"></span>
-            Shared sky is drifting
+          <span class="sky-status" id="sky-status">
+            <span class="sky-dot" id="sky-dot" aria-hidden="true"></span>
+            <span id="sky-status-text">Connecting to shared sky...</span>
           </span>
           <span id="char-counter" class="char-counter">0 / 100</span>
         </div>
@@ -721,8 +721,38 @@
     const seenIds = new Set();
     let initialSnapshotDone = false;
 
+    // Cross-tab realtime fallback so multiple open tabs always see bubbles live
+    const tabChannel = typeof BroadcastChannel !== 'undefined'
+      ? new BroadcastChannel('ny2027-resolution-bubbles')
+      : null;
+
+    function setSkyStatus(text, isLive) {
+      const statusText = document.getElementById('sky-status-text');
+      const dot = document.getElementById('sky-dot');
+      if (statusText) statusText.textContent = text;
+      if (dot) {
+        dot.style.background = isLive ? '#38b27c' : '#c89b3c';
+        dot.style.boxShadow = isLive
+          ? '0 0 10px rgba(56, 178, 124, 0.55)'
+          : '0 0 10px rgba(200, 155, 60, 0.55)';
+      }
+    }
+
     async function initRealtimeSharing(onNewBubble) {
-      if (!hasFirebaseConfig) return;
+      // Listen for live bubbles from other open tabs immediately
+      if (tabChannel) {
+        tabChannel.onmessage = (event) => {
+          if (event.data && event.data.type === 'new-bubble' && event.data.text) {
+            onNewBubble(event.data.text);
+          }
+        };
+      }
+
+      if (!hasFirebaseConfig) {
+        setSkyStatus('Shared sky (this browser)', true);
+        return;
+      }
+
       try {
         const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
@@ -736,7 +766,10 @@
           await signInAnonymously(auth);
         }
         currentUser = auth.currentUser;
-        if (!currentUser) return;
+        if (!currentUser) {
+          setSkyStatus('Shared sky (this browser)', true);
+          return;
+        }
 
         // Rule 1: Strict public collection path
         resolutionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'resolutions');
@@ -745,6 +778,8 @@
         onSnapshot(
           resolutionsCol,
           (snapshot) => {
+            setSkyStatus('Live shared sky connected', true);
+
             if (!initialSnapshotDone) {
               initialSnapshotDone = true;
               const docs = [];
@@ -753,7 +788,6 @@
                 const data = docSnap.data();
                 if (data && data.text) docs.push(data);
               });
-              // Show up to the 5 most recent shared resolutions gently on load
               docs
                 .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
                 .slice(0, 5)
@@ -768,7 +802,6 @@
               if (change.type === 'added' && !seenIds.has(change.doc.id)) {
                 seenIds.add(change.doc.id);
                 const data = change.doc.data();
-                // Skip own just-submitted bubble if already rendered locally
                 if (data && data.text && data.authorId !== currentUser.uid) {
                   onNewBubble(data.text);
                 }
@@ -777,14 +810,20 @@
           },
           (err) => {
             console.error('Realtime sync error:', err);
+            setSkyStatus('Shared sky (this browser)', true);
           }
         );
       } catch (err) {
         console.error('Cloud setup failed:', err);
+        setSkyStatus('Shared sky (this browser)', true);
       }
     }
 
     async function publishResolution(text) {
+      // Always broadcast to other open tabs instantly
+      if (tabChannel) {
+        tabChannel.postMessage({ type: 'new-bubble', text });
+      }
       if (!currentUser || !resolutionsCol) return;
       try {
         await addDoc(resolutionsCol, {
@@ -1074,11 +1113,19 @@
         wrapper.appendChild(sphere);
         bubbleLayer.appendChild(wrapper);
 
-        wrapper.addEventListener('animationend', () => wrapper.remove(), { once: true });
+        wrapper.addEventListener('animationend', (e) => {
+          if (e.target === wrapper) wrapper.remove();
+        });
       }
 
       if (input) {
         input.addEventListener('input', updateCounter);
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            if (form) form.requestSubmit();
+          }
+        });
         updateCounter();
       }
 
