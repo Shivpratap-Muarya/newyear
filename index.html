@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Year 2027 — Resolution Bubble Wall</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       1. DESIGN TOKENS & BASE RESET
+       ===================================================================== */
+    :root {
+      --bg-ivory: #fdfbf7;
+      --bg-lavender: #efe9fb;
+      --bg-sky: #e4f0fb;
+      --bg-blush: #fceef3;
+      --gold-100: #fff8e6;
+      --gold-200: #f2dfb3;
+      --gold-400: #d9a94e;
+      --gold-600: #c89b3c;
+      --gold-700: #a67c24;
+      --text-primary: #2a233d;
+      --text-secondary: #574e6d;
+      --text-muted: #7b7290;
+      --glass-bg: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(255, 255, 255, 0.9);
+      --glass-gold-edge: rgba(217, 169, 78, 0.28);
+      --glass-highlight: rgba(255, 255, 255, 0.95);
+      --error-coral: #c94c67;
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      background:
+        radial-gradient(ellipse 80% 60% at 15% 0%, var(--bg-lavender) 0%, transparent 62%),
+        radial-gradient(ellipse 75% 58% at 88% 12%, var(--bg-sky) 0%, transparent 60%),
+        radial-gradient(ellipse 70% 55% at 80% 92%, var(--bg-blush) 0%, transparent 64%),
+        radial-gradient(ellipse 65% 50% at 10% 85%, #f6f0ff 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-ivory) 0%, #f8f5fc 52%, var(--bg-ivory) 100%);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    /* =====================================================================
+       2. BACKGROUND DREAMY LIGHT CANVAS & AMBIENT BOKEH CLOUDS
+       ===================================================================== */
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .nebula-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .nebula {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(85px);
+      opacity: 0.48;
+      will-change: transform, opacity;
+      animation: nebulaDrift 24s ease-in-out infinite alternate;
+    }
+
+    .nebula-1 {
+      width: 48vw;
+      height: 48vw;
+      max-width: 640px;
+      max-height: 640px;
+      top: -12%;
+      left: -8%;
+      background: radial-gradient(circle, rgba(212, 194, 248, 0.72), transparent 70%);
+    }
+
+    .nebula-2 {
+      width: 42vw;
+      height: 42vw;
+      max-width: 560px;
+      max-height: 560px;
+      bottom: -10%;
+      right: -8%;
+      background: radial-gradient(circle, rgba(186, 218, 250, 0.68), transparent 70%);
+      animation-delay: -10s;
+    }
+
+    .nebula-3 {
+      width: 34vw;
+      height: 34vw;
+      max-width: 440px;
+      max-height: 440px;
+      top: 34%;
+      left: 52%;
+      background: radial-gradient(circle, rgba(252, 216, 228, 0.58), rgba(242, 223, 179, 0.25) 55%, transparent 72%);
+      animation-duration: 30s;
+      animation-delay: -5s;
+    }
+
+    @keyframes nebulaDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.4; }
+      100% { transform: translate3d(3%, -3%, 0) scale(1.08); opacity: 0.58; }
+    }
+
+    /* =====================================================================
+       3. FLOATING BUBBLE LAYER
+       ===================================================================== */
+    #bubble-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bubble-wrapper {
+      position: absolute;
+      bottom: -22vh;
+      transform: translateX(-50%);
+      will-change: transform, opacity;
+      animation: floatUp var(--float-duration, 20s) linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translate3d(-50%, 0, 0) scale(0.75);
+        opacity: 0;
+      }
+      8% {
+        opacity: 1;
+        transform: translate3d(-50%, -8vh, 0) scale(1);
+      }
+      85% {
+        opacity: 0.96;
+      }
+      100% {
+        transform: translate3d(-50%, -128vh, 0) scale(1.06);
+        opacity: 0;
+      }
+    }
+
+    /* Inner sphere handles gentle horizontal sway & sunlit iridescent glassmorphism */
+    .bubble-sphere {
+      position: relative;
+      width: var(--size, 150px);
+      height: var(--size, 150px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+
+      background:
+        radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.34) 24%, transparent 52%),
+        radial-gradient(circle at 74% 78%, var(--bubble-glow, rgba(217, 169, 78, 0.32)) 0%, transparent 58%),
+        radial-gradient(circle at 50% 50%, var(--bubble-tint, rgba(239, 233, 251, 0.52)) 0%, rgba(255, 255, 255, 0.36) 100%);
+      border: 1.5px solid var(--bubble-border, rgba(255, 255, 255, 0.92));
+      box-shadow:
+        0 14px 34px rgba(87, 78, 109, 0.12),
+        0 0 24px var(--bubble-shadow, rgba(217, 169, 78, 0.2)),
+        inset 0 0 24px rgba(255, 255, 255, 0.78),
+        inset -8px -12px 24px var(--bubble-glow, rgba(217, 169, 78, 0.22));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+
+      will-change: transform;
+      animation: sway var(--sway-duration, 5.5s) ease-in-out infinite alternate;
+    }
+
+    @keyframes sway {
+      0% { transform: translateX(calc(var(--sway-distance, 18px) * -1)) rotate(-1.5deg); }
+      100% { transform: translateX(var(--sway-distance, 18px)) rotate(1.5deg); }
+    }
+
+    /* Curved specular glass reflection at top-left */
+    .bubble-sphere::before {
+      content: '';
+      position: absolute;
+      top: 11%;
+      left: 16%;
+      width: 36%;
+      height: 18%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.22));
+      transform: rotate(-32deg);
+      filter: blur(0.6px);
+      pointer-events: none;
+    }
+
+    /* Secondary tiny crescent highlight at bottom-right */
+    .bubble-sphere::after {
+      content: '';
+      position: absolute;
+      bottom: 12%;
+      right: 15%;
+      width: 15%;
+      height: 8%;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      transform: rotate(-32deg);
+      filter: blur(1px);
+      pointer-events: none;
+    }
+
+    .bubble-text {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-serif);
+      font-size: var(--font-size, 0.96rem);
+      line-height: 1.28;
+      font-weight: 600;
+      color: var(--text-primary);
+      text-shadow: 0 1px 12px rgba(255, 255, 255, 0.9);
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 5;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Sparkle burst particles */
+    .sparkle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 20;
+      transform: translate(-50%, -50%);
+      animation: sparklePop 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes sparklePop {
+      0% {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+      }
+      100% {
+        transform: translate(calc(-50% + var(--tx, 0px)), calc(-50% + var(--ty, 0px))) scale(0);
+        opacity: 0;
+      }
+    }
+
+    /* =====================================================================
+       4. PAGE LAYOUT & SECTIONS
+       ===================================================================== */
+    main {
+      position: relative;
+      z-index: 5;
+    }
+
+    /* --- HERO / WISHING SECTION --- */
+    .hero {
+      min-height: 76vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4.5rem 1.5rem 3rem;
+      position: relative;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.44rem 1.15rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.7);
+      border: 1px solid rgba(200, 155, 60, 0.34);
+      color: var(--gold-700);
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.4rem;
+      box-shadow: 0 6px 20px rgba(200, 155, 60, 0.1);
+      backdrop-filter: blur(8px);
+      animation: fadeSlideDown 1s ease-out both;
+    }
+
+    .hero-year {
+      font-family: var(--font-display);
+      font-size: clamp(4.2rem, 15vw, 9.2rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: 0.14em;
+      padding-left: 0.14em;
+      background: linear-gradient(180deg, #b88a2a 0%, var(--gold-600) 40%, var(--gold-400) 72%, #9a711c 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 8px 24px rgba(200, 155, 60, 0.22));
+      margin-bottom: 0.65rem;
+      animation: fadeSlideUp 1.1s ease-out 0.12s both;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 4.2vw, 2.55rem);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      margin-bottom: 1.15rem;
+      animation: fadeSlideUp 1.1s ease-out 0.24s both;
+    }
+
+    .hero-message {
+      max-width: 580px;
+      font-family: var(--font-serif);
+      font-size: clamp(1.18rem, 2.4vw, 1.48rem);
+      line-height: 1.6;
+      color: var(--text-secondary);
+      font-style: italic;
+      margin-bottom: 2.6rem;
+      animation: fadeSlideUp 1.1s ease-out 0.36s both;
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--gold-700);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0.88;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      animation: fadeSlideUp 1.1s ease-out 0.5s both;
+    }
+
+    .scroll-cue:hover {
+      opacity: 1;
+      transform: translateY(2px);
+    }
+
+    .scroll-arrow {
+      width: 22px;
+      height: 22px;
+      border-right: 1.8px solid var(--gold-600);
+      border-bottom: 1.8px solid var(--gold-600);
+      transform: rotate(45deg);
+      animation: bounceArrow 2.2s ease-in-out infinite;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounceArrow {
+      0%, 100% { transform: rotate(45deg) translate(0, 0); }
+      50% { transform: rotate(45deg) translate(4px, 4px); }
+    }
+
+    /* --- RESOLUTION BUBBLE WALL SECTION --- */
+    .wall-section {
+      min-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 1.25rem 6rem;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 640px;
+      margin-bottom: 2.25rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 4.8vw, 2.85rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      background: linear-gradient(135deg, #2a233d 0%, #8b6820 55%, var(--gold-600) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.7rem;
+    }
+
+    .section-subtitle {
+      font-family: var(--font-serif);
+      font-size: clamp(1.15rem, 2.6vw, 1.45rem);
+      font-style: italic;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Glassmorphic Composer Card */
+    .composer-card {
+      width: 100%;
+      max-width: 560px;
+      padding: 2rem 1.75rem 1.85rem;
+      border-radius: 26px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 20px 56px rgba(87, 78, 109, 0.12),
+        0 0 0 1px var(--glass-gold-edge),
+        inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .composer-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at 18% 0%, rgba(255, 255, 255, 0.75), transparent 55%);
+      pointer-events: none;
+    }
+
+    .composer-card:focus-within {
+      border-color: rgba(217, 169, 78, 0.55);
+      box-shadow:
+        0 24px 62px rgba(87, 78, 109, 0.14),
+        0 0 0 1px rgba(200, 155, 60, 0.42),
+        0 0 36px rgba(217, 169, 78, 0.14),
+        inset 0 1px 0 #ffffff;
+    }
+
+    .resolution-label {
+      display: block;
+      font-size: 0.85rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-700);
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .resolution-input {
+      width: 100%;
+      min-height: 108px;
+      padding: 1rem 1.15rem;
+      border-radius: 16px;
+      border: 1px solid rgba(87, 78, 109, 0.16);
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      line-height: 1.5;
+      resize: none;
+      outline: none;
+      transition: border-color 0.28s ease, box-shadow 0.28s ease, background 0.28s ease;
+    }
+
+    .resolution-input::placeholder {
+      color: rgba(123, 114, 144, 0.72);
+    }
+
+    .resolution-input:focus {
+      border-color: rgba(200, 155, 60, 0.65);
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 0 0 3px rgba(217, 169, 78, 0.18);
+    }
+
+    .resolution-input.shake {
+      animation: inputShake 0.4s ease;
+      border-color: var(--error-coral);
+    }
+
+    @keyframes inputShake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .composer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0.65rem 0.15rem 1.25rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .sky-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .sky-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-600);
+      box-shadow: 0 0 10px rgba(200, 155, 60, 0.55);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.6; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    .char-counter {
+      font-variant-numeric: tabular-nums;
+      transition: color 0.25s ease;
+    }
+
+    .char-counter.near-limit {
+      color: var(--gold-700);
+      font-weight: 500;
+    }
+
+    .char-counter.at-limit {
+      color: var(--error-coral);
+      font-weight: 600;
+    }
+
+    /* Primary Champagne-Gold Release Button */
+    .release-btn {
+      position: relative;
+      width: 100%;
+      padding: 0.98rem 1.5rem;
+      border: 1px solid rgba(255, 248, 224, 0.85);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f2d388 0%, #d9a94e 48%, #c89b3c 100%);
+      color: #2a2010;
+      font-family: var(--font-sans);
+      font-size: 1.02rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow:
+        0 10px 26px rgba(200, 155, 60, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .release-btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.68), transparent);
+      transform: skewX(-22deg);
+      transition: left 0.65s ease;
+    }
+
+    .release-btn:hover {
+      transform: translateY(-2px);
+      box-shadow:
+        0 14px 32px rgba(200, 155, 60, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .release-btn:hover::after {
+      left: 140%;
+    }
+
+    .release-btn:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .toast {
+      margin-top: 0.9rem;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--gold-700);
+      min-height: 1.4rem;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    footer {
+      position: relative;
+      z-index: 5;
+      text-align: center;
+      padding: 2rem 1rem 3rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 640px) {
+      .composer-card {
+        padding: 1.5rem 1.25rem 1.4rem;
+        border-radius: 22px;
+      }
+      .bubble-sphere {
+        padding: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-screen animated morning-light sky -->
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <!-- Soft ambient bokeh clouds -->
+  <div class="nebula-layer" aria-hidden="true">
+    <div class="nebula nebula-1"></div>
+    <div class="nebula nebula-2"></div>
+    <div class="nebula nebula-3"></div>
+  </div>
+
+  <!-- Floating Resolution Bubbles container -->
+  <div id="bubble-layer" aria-live="polite"></div>
+
+  <main>
+    <!-- Hero / New Year 2027 Wishing Section -->
+    <section class="hero" aria-label="New Year 2027 Greeting">
+      <div class="hero-badge">✦ Welcome to a New Dawn ✦</div>
+      <h1 class="hero-year">2027</h1>
+      <h2 class="hero-title">Happy New Year</h2>
+      <p class="hero-message">
+        May this luminous new chapter bring quiet joys, fearless beginnings, and moments that glow long after the year fades.
+      </p>
+      <a href="#resolution-wall" class="scroll-cue">
+        <span>Release a Resolution</span>
+        <span class="scroll-arrow" aria-hidden="true"></span>
+      </a>
+    </section>
+
+    <!-- Interactive New Year Resolution Bubble Wall -->
+    <section id="resolution-wall" class="wall-section" aria-labelledby="wall-title">
+      <header class="section-header">
+        <h2 id="wall-title" class="section-title">Let Your Resolutions Float ✨</h2>
+        <p class="section-subtitle">A sky full of dreams, promises and fresh beginnings.</p>
+      </header>
+
+      <form id="resolution-form" class="composer-card" novalidate>
+        <label for="resolution-input" class="resolution-label">Your 2027 Promise</label>
+        <textarea
+          id="resolution-input"
+          class="resolution-input"
+          maxlength="100"
+          placeholder="Write a hope, dream, or promise for 2027..."
+          aria-describedby="char-counter toast"
+        ></textarea>
+
+        <div class="composer-meta">
+          <span class="sky-status">
+            <span class="sky-dot" aria-hidden="true"></span>
+            Shared sky is drifting
+          </span>
+          <span id="char-counter" class="char-counter">0 / 100</span>
+        </div>
+
+        <button id="release-btn" type="submit" class="release-btn">
+          Release my bubble ✨
+        </button>
+
+        <p id="toast" class="toast" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    Wishing you warmth, wonder, and light throughout 2027.
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ===================================================================
+         1. DREAMY LIGHT-THEME CANVAS (Drifting Motes, Sparkles & Bokeh)
+         =================================================================== */
+      const canvas = document.getElementById('sky-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let motes = [];
+      let bokehClouds = [];
+      let lastTime = performance.now();
+
+      function resizeCanvas() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        initAtmosphere();
+      }
+
+      function initAtmosphere() {
+        const moteCount = Math.min(120, Math.max(48, Math.floor((width * height) / 11000)));
+        const moteColors = [
+          '200, 155, 60',   // champagne gold
+          '217, 169, 78',   // warm gold
+          '186, 162, 232',  // soft lavender
+          '156, 200, 240',  // pale sky blue
+          '240, 182, 204'   // blush pearl
+        ];
+
+        motes = [];
+        for (let i = 0; i < moteCount; i++) {
+          motes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: Math.random() * 2.2 + 0.8,
+            baseAlpha: Math.random() * 0.42 + 0.16,
+            twinkleSpeed: Math.random() * 0.002 + 0.0006,
+            twinklePhase: Math.random() * Math.PI * 2,
+            driftY: Math.random() * 0.018 + 0.006,
+            driftX: (Math.random() - 0.5) * 0.012,
+            color: moteColors[Math.floor(Math.random() * moteColors.length)]
+          });
+        }
+
+        const bokehCount = width < 640 ? 6 : 10;
+        const bokehColors = [
+          '255, 255, 255',
+          '239, 233, 251',
+          '228, 240, 251',
+          '252, 238, 243',
+          '246, 228, 186'
+        ];
+        bokehClouds = [];
+        for (let i = 0; i < bokehCount; i++) {
+          bokehClouds.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            radius: 70 + Math.random() * 120,
+            alpha: 0.18 + Math.random() * 0.18,
+            driftX: (Math.random() - 0.5) * 0.08,
+            driftY: -0.04 - Math.random() * 0.05,
+            color: bokehColors[i % bokehColors.length]
+          });
+        }
+      }
+
+      function renderSky(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < bokehClouds.length; i++) {
+          const b = bokehClouds[i];
+          b.x += b.driftX * (dt * 60);
+          b.y += b.driftY * (dt * 60);
+          if (b.y < -b.radius) {
+            b.y = height + b.radius;
+            b.x = Math.random() * width;
+          }
+          if (b.x < -b.radius) b.x = width + b.radius;
+          if (b.x > width + b.radius) b.x = -b.radius;
+
+          const grad = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.radius);
+          grad.addColorStop(0, `rgba(${b.color}, ${b.alpha.toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${b.color}, 0)`);
+
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+        }
+
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
+          m.x += m.driftX * (dt * 60);
+          m.y -= m.driftY * (dt * 60);
+          if (m.y < -6) {
+            m.y = height + 6;
+            m.x = Math.random() * width;
+          }
+          if (m.x < -6) m.x = width + 6;
+          if (m.x > width + 6) m.x = -6;
+
+          const twinkle = Math.sin(now * m.twinkleSpeed + m.twinklePhase);
+          const alpha = Math.max(0.08, Math.min(0.75, m.baseAlpha + twinkle * 0.22));
+
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, m.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${m.color}, ${alpha.toFixed(3)})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(renderSky);
+      }
+
+      window.addEventListener('resize', resizeCanvas, { passive: true });
+      resizeCanvas();
+      requestAnimationFrame(renderSky);
+
+      /* ===================================================================
+         2. RESOLUTION BUBBLE WALL LOGIC
+         =================================================================== */
+      const PALETTES = [
+        {
+          tint: 'rgba(255, 244, 214, 0.56)',
+          border: 'rgba(255, 255, 255, 0.94)',
+          glow: 'rgba(217, 169, 78, 0.3)',
+          shadow: 'rgba(200, 155, 60, 0.22)'
+        },
+        {
+          tint: 'rgba(235, 224, 252, 0.56)',
+          border: 'rgba(255, 255, 255, 0.94)',
+          glow: 'rgba(176, 146, 232, 0.28)',
+          shadow: 'rgba(164, 134, 220, 0.2)'
+        },
+        {
+          tint: 'rgba(220, 238, 254, 0.56)',
+          border: 'rgba(255, 255, 255, 0.94)',
+          glow: 'rgba(130, 188, 240, 0.28)',
+          shadow: 'rgba(120, 180, 232, 0.2)'
+        },
+        {
+          tint: 'rgba(252, 228, 238, 0.56)',
+          border: 'rgba(255, 255, 255, 0.94)',
+          glow: 'rgba(234, 160, 188, 0.28)',
+          shadow: 'rgba(226, 152, 180, 0.2)'
+        },
+        {
+          tint: 'rgba(255, 255, 255, 0.62)',
+          border: 'rgba(255, 255, 255, 0.96)',
+          glow: 'rgba(217, 169, 78, 0.22)',
+          shadow: 'rgba(160, 150, 190, 0.16)'
+        },
+        {
+          tint: 'rgba(220, 246, 244, 0.56)',
+          border: 'rgba(255, 255, 255, 0.94)',
+          glow: 'rgba(116, 206, 198, 0.26)',
+          shadow: 'rgba(104, 196, 188, 0.18)'
+        }
+      ];
+
+      function triggerSparkleBurst(originX, originY) {
+        const count = 18;
+        const colors = ['#c89b3c', '#d9a94e', '#c99fe8', '#8fc2f0', '#f0a6be'];
+
+        for (let i = 0; i < count; i++) {
+          const spark = document.createElement('span');
+          spark.className = 'sparkle';
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+          const dist = 42 + Math.random() * 88;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 18;
+          const size = 5 + Math.random() * 7;
+
+          spark.style.left = originX + 'px';
+          spark.style.top = originY + 'px';
+          spark.style.width = size + 'px';
+          spark.style.height = size + 'px';
+          spark.style.background = colors[i % colors.length];
+          spark.style.setProperty('--tx', tx.toFixed(1) + 'px');
+          spark.style.setProperty('--ty', ty.toFixed(1) + 'px');
+
+          document.body.appendChild(spark);
+          spark.addEventListener('animationend', () => spark.remove(), { once: true });
+        }
+      }
+
+      const bubbleLayer = document.getElementById('bubble-layer');
+      const form = document.getElementById('resolution-form');
+      const input = document.getElementById('resolution-input');
+      const charCounter = document.getElementById('char-counter');
+      const releaseBtn = document.getElementById('release-btn');
+      const toast = document.getElementById('toast');
+      const MAX_LEN = 100;
+
+      let laneIndex = 0;
+      const laneOrder = [12, 68, 38, 82, 24, 54, 76, 16, 46];
+      let toastTimer = null;
+
+      function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+      }
+
+      function updateCounter() {
+        if (!charCounter || !input) return;
+        const len = input.value.length;
+        charCounter.textContent = `${len} / ${MAX_LEN}`;
+        charCounter.classList.toggle('near-limit', len >= 80 && len < MAX_LEN);
+        charCounter.classList.toggle('at-limit', len >= MAX_LEN);
+      }
+
+      function createBubble(text, startYPercent) {
+        if (!bubbleLayer) return;
+
+        const palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        const baseSize = window.innerWidth < 640 ? 118 : 148;
+        const size = baseSize + Math.min(48, text.length * 0.48) + Math.random() * 24;
+        const floatDuration = 17 + Math.random() * 10;
+        const swayDuration = 4.6 + Math.random() * 3.4;
+        const swayDistance = (Math.random() > 0.5 ? 1 : -1) * (14 + Math.random() * 24);
+
+        const baseLane = laneOrder[laneIndex % laneOrder.length];
+        laneIndex++;
+        const leftPercent = Math.max(8, Math.min(86, baseLane + (Math.random() - 0.5) * 10));
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'bubble-wrapper';
+        wrapper.style.left = leftPercent + '%';
+        if (typeof startYPercent === 'number') {
+          wrapper.style.bottom = startYPercent + 'vh';
+        }
+        wrapper.style.setProperty('--float-duration', floatDuration.toFixed(2) + 's');
+
+        const sphere = document.createElement('div');
+        sphere.className = 'bubble-sphere';
+        sphere.style.setProperty('--size', Math.round(size) + 'px');
+        sphere.style.setProperty('--bubble-tint', palette.tint);
+        sphere.style.setProperty('--bubble-border', palette.border);
+        sphere.style.setProperty('--bubble-glow', palette.glow);
+        sphere.style.setProperty('--bubble-shadow', palette.shadow);
+        sphere.style.setProperty('--sway-duration', swayDuration.toFixed(2) + 's');
+        sphere.style.setProperty('--sway-distance', swayDistance.toFixed(1) + 'px');
+
+        const label = document.createElement('span');
+        label.className = 'bubble-text';
+        label.textContent = text;
+        if (text.length > 70) {
+          label.style.setProperty('--font-size', '0.84rem');
+        } else if (text.length > 42) {
+          label.style.setProperty('--font-size', '0.92rem');
+        }
+
+        sphere.appendChild(label);
+        wrapper.appendChild(sphere);
+        bubbleLayer.appendChild(wrapper);
+
+        wrapper.addEventListener('animationend', () => wrapper.remove(), { once: true });
+      }
+
+      if (input) {
+        input.addEventListener('input', updateCounter);
+        updateCounter();
+      }
+
+      if (form && input) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const text = input.value.trim();
+
+          if (!text) {
+            input.classList.remove('shake');
+            void input.offsetWidth;
+            input.classList.add('shake');
+            input.focus();
+            showToast('Write a dream or promise before releasing ✨');
+            return;
+          }
+
+          if (releaseBtn) {
+            const rect = releaseBtn.getBoundingClientRect();
+            triggerSparkleBurst(rect.left + rect.width / 2, rect.top + rect.height / 2);
+          }
+
+          createBubble(text);
+          input.value = '';
+          updateCounter();
+          showToast('Your resolution is floating into the 2027 sky ✨');
+        });
+      }
+
+      const seededResolutions = [
+        'Choose kindness every single morning.',
+        'Read more books under sunlit windows.',
+        'Travel somewhere that takes my breath away.',
+        'Be gentler with myself while growing.'
+      ];
+      seededResolutions.forEach((msg, idx) => {
+        setTimeout(() => createBubble(msg, -12), 450 + idx * 1400);
+      });
+    })();
+  </script>
+</body>
+</html>
