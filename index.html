@@ -706,6 +706,103 @@
     Wishing you warmth, wonder, and light throughout 2027.
   </footer>
 
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let resolutionsCol = null;
+    const seenIds = new Set();
+    let initialSnapshotDone = false;
+
+    async function initRealtimeSharing(onNewBubble) {
+      if (!hasFirebaseConfig) return;
+      try {
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // Rule 3: Auth before any Firestore query
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        // Rule 1: Strict public collection path
+        resolutionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'resolutions');
+
+        // Rule 2: Simple collection query, sort/filter in memory
+        onSnapshot(
+          resolutionsCol,
+          (snapshot) => {
+            if (!initialSnapshotDone) {
+              initialSnapshotDone = true;
+              const docs = [];
+              snapshot.forEach((docSnap) => {
+                seenIds.add(docSnap.id);
+                const data = docSnap.data();
+                if (data && data.text) docs.push(data);
+              });
+              // Show up to the 5 most recent shared resolutions gently on load
+              docs
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+                .slice(0, 5)
+                .reverse()
+                .forEach((item, idx) => {
+                  setTimeout(() => onNewBubble(item.text, -12), 500 + idx * 1400);
+                });
+              return;
+            }
+
+            snapshot.docChanges().forEach((change) => {
+              if (change.type === 'added' && !seenIds.has(change.doc.id)) {
+                seenIds.add(change.doc.id);
+                const data = change.doc.data();
+                // Skip own just-submitted bubble if already rendered locally
+                if (data && data.text && data.authorId !== currentUser.uid) {
+                  onNewBubble(data.text);
+                }
+              }
+            });
+          },
+          (err) => {
+            console.error('Realtime sync error:', err);
+          }
+        );
+      } catch (err) {
+        console.error('Cloud setup failed:', err);
+      }
+    }
+
+    async function publishResolution(text) {
+      if (!currentUser || !resolutionsCol) return;
+      try {
+        await addDoc(resolutionsCol, {
+          text,
+          authorId: currentUser.uid,
+          createdAt: Date.now()
+        });
+      } catch (err) {
+        console.error('Failed to publish resolution:', err);
+      }
+    }
+
+    window.__resolutionRealtime = { initRealtimeSharing, publishResolution };
+    if (typeof window.__onRealtimeReady === 'function') {
+      window.__onRealtimeReady();
+    }
+  </script>
+
   <script>
     (function () {
       'use strict';
@@ -1005,9 +1102,12 @@
           }
 
           createBubble(text);
+          if (window.__resolutionRealtime) {
+            window.__resolutionRealtime.publishResolution(text);
+          }
           input.value = '';
           updateCounter();
-          showToast('Your resolution is floating into the 2027 sky ✨');
+          showToast('Your resolution is floating into the shared 2027 sky ✨');
         });
       }
 
@@ -1020,6 +1120,17 @@
       seededResolutions.forEach((msg, idx) => {
         setTimeout(() => createBubble(msg, -12), 450 + idx * 1400);
       });
+
+      const startRealtime = () => {
+        if (window.__resolutionRealtime) {
+          window.__resolutionRealtime.initRealtimeSharing(createBubble);
+        }
+      };
+      if (window.__resolutionRealtime) {
+        startRealtime();
+      } else {
+        window.__onRealtimeReady = startRealtime;
+      }
     })();
   </script>
 </body>
